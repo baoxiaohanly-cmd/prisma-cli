@@ -720,6 +720,10 @@ A `service domain` command targeted a hostname that is not attached to the resol
 
 A `service logs` response body ended without the terminal record that closes a page, so the read was truncated and the lines already printed may be only part of the page; the run must not settle as if it had read the whole page. Distinct from SERVICE.LOGS_NO_CURSOR, which is a properly closed page with nothing to resume from. The fix is to rerun the command. Meta: none.
 
+### SERVICE.LOGS_INVALID_TAIL
+
+`service logs` was given a `--tail` that is not a non-negative whole number, so the page size is invalid. The run is refused before any work. The fix is to pass a non-negative integer, such as `--tail 100`, or leave `--tail` out to use the default. Meta: `tail`.
+
 ### SERVICE.LOGS_NO_CURSOR
 
 `service logs --follow` needs a resume cursor from each page to fetch the next one, and the page ended without one — continuing would re-request the default tail and silently print the same lines every interval, so the run stops and says why. It settles as an error rather than a clean end because `--follow` has no successful ending. The fix is to rerun without `--follow`, or retry if the version is still starting. Meta: none.

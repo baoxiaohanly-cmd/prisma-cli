@@ -147,6 +147,24 @@ export function logsRangeConflictError(): CliStructuredError {
   );
 }
 
+/** `--tail` must be a non-negative whole number: it is the page size of
+ *  the log read. Refused before any work. */
+export function logsInvalidTailError(value: number): CliStructuredError {
+  return new CliStructuredError(
+    "SERVICE.LOGS_INVALID_TAIL",
+    "Invalid --tail value",
+    {
+      why: `--tail must be a non-negative whole number, but was ${value}.`,
+      meta: { tail: value },
+      nextActions: [
+        adviceAction(
+          "Pass --tail with a non-negative whole number, such as --tail 100, or leave it out for the default.",
+        ),
+      ],
+    },
+  );
+}
+
 /** The version exists but names no owning service, so there is
  *  nothing to report or act on it as. */
 export function versionDetachedError(deploymentId: string): CliStructuredError {

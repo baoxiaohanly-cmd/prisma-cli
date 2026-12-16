@@ -154,6 +154,29 @@ describe("prisma service logs", () => {
     expect(queries[0]).toEqual({ tail: 500 });
   });
 
+  it.each([
+    "-1",
+    "1.5",
+  ])("refuses --tail %s as an invalid page size before reading anything", async (tail) => {
+    const queries: Array<Record<string, unknown> | undefined> = [];
+    const harness = await makeServiceCli({
+      routes: logRoutes([[log("never read"), end(null)]], queries),
+    });
+
+    const result = await harness.cli.run(
+      ["service", "logs", "--tail", tail, ...TARGET, "--json"],
+      { cwd: harness.cwd, env: harness.env },
+    );
+
+    expect(result.exitCode).toBe(2);
+    const frame = result.envelope;
+    if (frame === undefined || frame.ok) {
+      throw new Error("expected an errored envelope");
+    }
+    expect(frame.error.code).toBe("SERVICE.LOGS_INVALID_TAIL");
+    expect(queries).toEqual([]);
+  });
+
   it("maps --from-start to from_start and sends no tail", async () => {
     const queries: Array<Record<string, unknown> | undefined> = [];
     const harness = await makeServiceCli({

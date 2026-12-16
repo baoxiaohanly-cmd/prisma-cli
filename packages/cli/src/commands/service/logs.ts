@@ -6,6 +6,7 @@ import { forEachNdjsonRecord } from "../../lib/ndjson";
 import {
   adviceAction,
   deployFailedError,
+  logsInvalidTailError,
   logsRangeConflictError,
   noVersionsError,
   runCommandAction,
@@ -428,6 +429,12 @@ export const serviceLogsCommand = defineSessionCommand({
     // so a run naming both has no answer to give.
     if (args.flags.fromStart && args.flags.tail !== undefined) {
       throw logsRangeConflictError();
+    }
+    if (
+      args.flags.tail !== undefined &&
+      (!Number.isInteger(args.flags.tail) || args.flags.tail < 0)
+    ) {
+      throw logsInvalidTailError(args.flags.tail);
     }
 
     const { projectId, target } = await resolveLogsTarget(ctx, {
